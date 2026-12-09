@@ -1,0 +1,115 @@
+{
+  "activeCurrency": "AED",
+  "regions": [
+    {
+      "id": "south-asia",
+      "name": "South Asia",
+      "base": "PKR",
+      "currencies": [
+        "PKR",
+        "INR",
+        "NPR",
+        "BDT"
+      ]
+    },
+    {
+      "id": "arab",
+      "name": "Arab Region",
+      "base": "AED",
+      "currencies": [
+        "AED",
+        "SAR",
+        "QAR",
+        "KWD",
+        "OMR",
+        "BHD",
+        "EGP"
+      ]
+    },
+    {
+      "id": "western",
+      "name": "Western & Euro Markets",
+      "base": "EUR",
+      "currencies": [
+        "EUR",
+        "GBP",
+        "USD",
+        "CAD",
+        "AUD",
+        "CHF",
+        "NZD"
+      ]
+    },
+    {
+      "id": "asia-pacific",
+      "name": "Asia Pacific",
+      "base": "SGD",
+      "currencies": [
+        "SGD",
+        "MYR",
+        "THB",
+        "IDR",
+        "PHP",
+        "FJD",
+        "JPY",
+        "KRW"
+      ]
+    }
+  ],
+  "currencyNames": {
+    "PKR": "Pakistani Rupee",
+    "INR": "Indian Rupee",
+    "NPR": "Nepalese Rupee",
+    "BDT": "Bangladeshi Taka",
+    "AED": "UAE Dirham",
+    "SAR": "Saudi Riyal",
+    "QAR": "Qatari Riyal",
+    "KWD": "Kuwaiti Dinar",
+    "OMR": "Omani Rial",
+    "BHD": "Bahraini Dinar",
+    "EGP": "Egyptian Pound",
+    "EUR": "Euro",
+    "GBP": "British Pound",
+    "USD": "US Dollar",
+    "CAD": "Canadian Dollar",
+    "AUD": "Australian Dollar",
+    "CHF": "Swiss Franc",
+    "NZD": "New Zealand Dollar",
+    "SGD": "Singapore Dollar",
+    "MYR": "Malaysian Ringgit",
+    "THB": "Thai Baht",
+    "IDR": "Indonesian Rupiah",
+    "PHP": "Philippine Peso",
+    "FJD": "Fijian Dollar",
+    "JPY": "Japanese Yen",
+    "KRW": "South Korean Won"
+  },
+  "basePrices": {
+    "PKR": 100,
+    "INR": 2500,
+    "NPR": 2500,
+    "BDT": 100,
+    "AED": 55,
+    "SAR": 56.16,
+    "QAR": 54.51,
+    "KWD": 4.66,
+    "OMR": 5.76,
+    "BHD": 5.63,
+    "EGP": 813.13,
+    "EUR": 100,
+    "GBP": 100,
+    "USD": 100,
+    "CAD": 100,
+    "AUD": 100,
+    "CHF": 100,
+    "NZD": 100,
+    "SGD": 100,
+    "MYR": 100,
+    "THB": 100,
+    "IDR": 100,
+    "PHP": 100,
+    "FJD": 100,
+    "JPY": 100,
+    "KRW": 100
+  }
+}
