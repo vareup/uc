@@ -1,5 +1,5 @@
 {
-  "activeCurrency": "AED",
+  "activeCurrency": "AUD",
   "regions": [
     {
       "id": "south-asia",
@@ -111,5 +111,6 @@
     "FJD": 100,
     "JPY": 100,
     "KRW": 100
-  }
+  },
+  "updatedAt": "2026-12-09T23:23:11.839Z"
 }
