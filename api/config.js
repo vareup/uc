@@ -8,7 +8,9 @@ module.exports=async(req,res)=>{
   const url=`https://api.github.com/repos/${REPO}/contents/${PATH}?ref=${BRANCH}`;
   if(req.method==="GET"){
    let d=await gh("GET",url);
-   return send(res,200,JSON.parse(Buffer.from(d.content,"base64").toString("utf8")));
+   let parsed=JSON.parse(Buffer.from(d.content,"base64").toString("utf8"));
+   if(!Number.isFinite(Number(parsed.discountPercent)))parsed.discountPercent=0;
+   return send(res,200,parsed);
   }
   if(req.method!=="POST")return send(res,405,{error:"Method not allowed"});
   if(String(req.headers["x-admin-password"]||"")!==String(process.env.ADMIN_PASSWORD||""))return send(res,401,{error:"Incorrect admin password. Check ADMIN_PASSWORD in Vercel Environment Variables."});
@@ -16,6 +18,7 @@ module.exports=async(req,res)=>{
   let current=await gh("GET",url),config;
   if(body.action==="login"){
    config=JSON.parse(Buffer.from(current.content,"base64").toString("utf8"));
+   if(!Number.isFinite(Number(config.discountPercent)))config.discountPercent=0;
    return send(res,200,{ok:true,config});
   }
   if(body.action!=="publish")return send(res,400,{error:"Unknown admin action"});
@@ -24,6 +27,9 @@ module.exports=async(req,res)=>{
   const allowed=new Set(config.regions.flatMap(r=>r.currencies));
   if(!allowed.has(config.activeCurrency))return send(res,400,{error:"Invalid active currency"});
   for(const [k,v] of Object.entries(config.basePrices)){if(!allowed.has(k)||!Number.isFinite(Number(v))||Number(v)<=0)return send(res,400,{error:"Invalid price for "+k});}
+  const disc=config.discountPercent===undefined||config.discountPercent===null||config.discountPercent===""?0:Number(config.discountPercent);
+  if(!Number.isFinite(disc)||disc<0||disc>99.99)return send(res,400,{error:"Invalid discount percentage (must be 0 to 99.99)"});
+  config.discountPercent=Math.round(disc*100)/100;
   config.updatedAt=new Date().toISOString();
   await gh("PUT",`https://api.github.com/repos/${REPO}/contents/${PATH}`,{message:"Update PRIME UC pricing",content:Buffer.from(JSON.stringify(config,null,2)).toString("base64"),sha:current.sha,branch:BRANCH});
   return send(res,200,{ok:true,updatedAt:config.updatedAt});
