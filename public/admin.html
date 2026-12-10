@@ -1,22 +1,469 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>PRIME UC Admin</title><style>
-*{box-sizing:border-box}body{margin:0;background:#080a0f;color:#f7f8fb;font:13px Inter,Arial,sans-serif}.wrap{max-width:850px;width:92%;margin:28px auto}h1,h2{font-family:Impact,Arial;color:#efbd62;text-transform:uppercase}h1{font-size:30px}.muted{color:#9ca9bb;font-size:11px;line-height:1.6}.box{background:linear-gradient(120deg,#171f2c,#0e141e);border:1px solid #344257;padding:18px;border-radius:12px;margin:14px 0}label{display:block;font-size:10px;font-weight:bold;margin:13px 0 6px;color:#cbd4df}input,select{box-sizing:border-box;width:100%;padding:12px;background:#080e17;color:white;border:1px solid #40516a;border-radius:7px}button{padding:12px 16px;background:linear-gradient(120deg,#ffe0a0,#d99a35);border:0;border-radius:7px;font-weight:bold;margin-top:12px;cursor:pointer}.hide{display:none}.error{color:#ff9b9b}.success{color:#8de0b9}.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:600px){.row{grid-template-columns:1fr}}
-</style></head><body><main class="wrap"><h1>🔒 PRIME UC ADMIN</h1><p class="muted">Manage the currency and prices displayed to every visitor.</p>
-<section class="box" id="login"><label>ADMIN PASSWORD</label><input id="pw" type="password" autocomplete="current-password" placeholder="Enter admin password"><button id="unlock">UNLOCK ADMIN</button><p id="loginStatus" class="muted"></p></section>
-<div id="editor" class="hide">
-<section class="box"><h2>Website currency</h2><label>REGION</label><select id="region"></select><label>ACTIVE CURRENCY</label><select id="active"></select><p class="muted">No visitor location detection. The selected currency and its prices are shown to everyone.</p></section>
-<section class="box"><h2>Regional price</h2><label>REGION TO EDIT</label><select id="priceRegion"></select><label>25K UC PRICE IN REGION BASE CURRENCY</label><input id="base" type="number" min=".01" step=".01"><p id="members" class="muted"></p><button id="apply">APPLY TO REGION</button></section>
-<section class="box"><h2>Single currency override</h2><label>CURRENCY</label><select id="currency"></select><label>25K UC PRICE</label><input id="single" type="number" min=".01" step=".01"><button id="saveSingle">SAVE CURRENCY PRICE</button></section>
-<section class="box"><button id="publish">PUBLISH TO GITHUB</button><p id="status" class="muted">Changes are local until published.</p></section>
-</div></main>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#080a0f"><title>PRIME UC | Store Control Panel</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800;900&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#080a0f;--panel:#121925;--gold:#efbd62;--gold2:#ffe0a0;--muted:#9ca9bb;--line:#29364a;--green:#45d49a;--red:#ff8c8c}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at 85% -10%,#72501c25,transparent 35%),var(--bg);color:#f7f8fb;font-family:Inter,Arial,sans-serif;line-height:1.5}
+.wrap{width:min(980px,92%);margin:0 auto;padding-bottom:44px}
+header{border-bottom:1px solid #ffffff14;background:#080a0fee;backdrop-filter:blur(15px);position:sticky;top:0;z-index:10}
+nav{min-height:66px;display:flex;justify-content:space-between;align-items:center;gap:12px}
+.brand{display:flex;align-items:center;gap:10px;color:#fff;text-decoration:none;font-weight:900;letter-spacing:1.4px}
+.mark{width:37px;height:37px;border:1px solid var(--gold);border-radius:10px;display:grid;place-items:center;color:var(--gold);font:800 24px 'Barlow Condensed';transform:skew(-7deg)}
+.brand small{display:block;color:var(--muted);font-size:8px;letter-spacing:2px;margin-top:3px}
+.navlinks{display:flex;align-items:center;gap:10px}
+.backbtn{color:#d5dde8;text-decoration:none;font-size:10px;font-weight:700;letter-spacing:.8px;border:1px solid #354459;background:#121925;padding:9px 12px;border-radius:8px;transition:.2s}
+.backbtn:hover{border-color:var(--gold);color:var(--gold2)}
+.badge{display:inline-flex;align-items:center;gap:6px;font-size:9px;font-weight:800;letter-spacing:1px;padding:7px 11px;border-radius:30px;border:1px solid #efbd6244;background:#efbd6212;color:var(--gold2)}
+.badge.unsaved{border-color:#ff9b9b66;background:#ff9b9b15;color:#ffb4b4}
+.badge.saved{border-color:#45d49a55;background:#45d49a12;color:#bcebd7}
+h1,h2,h3,.bignum{font-family:'Barlow Condensed',Impact,sans-serif;text-transform:uppercase}
+.hero{margin:26px 0 18px;display:flex;justify-content:space-between;align-items:flex-end;gap:14px;flex-wrap:wrap}
+.eyebrow{color:var(--gold);font-size:9px;font-weight:800;letter-spacing:2.5px}
+.eyebrow:before{content:"";display:inline-block;width:20px;height:1px;background:var(--gold);vertical-align:middle;margin-right:8px}
+.hero h1{font-size:36px;margin:5px 0 0;line-height:1}
+.hero p{margin:4px 0 0;color:var(--muted);font-size:11px}
+.card{background:linear-gradient(145deg,#171f2c,#0e141e);border:1px solid #303d51;border-radius:14px;padding:20px;margin-bottom:16px}
+.cardhead{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:14px;flex-wrap:wrap}
+.steppill{font-size:9px;font-weight:800;letter-spacing:1.2px;color:var(--gold);background:#d5a64a16;border:1px solid #d5a64a44;border-radius:30px;padding:4px 10px}
+.card h2{font-size:24px;margin:6px 0 3px;letter-spacing:.5px}
+.desc{color:#9ca9bb;font-size:11px;margin:0;line-height:1.6}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+label{display:block;color:#c7d1de;font-size:9px;letter-spacing:1px;font-weight:800;margin:12px 0 6px}
+input,select{width:100%;background:#080e17;border:1px solid #3a485d;color:#fff;border-radius:9px;padding:12px 13px;font:13px Inter,Arial,sans-serif;outline:none;transition:.2s}
+input:focus,select:focus{border-color:var(--gold);box-shadow:0 0 0 3px #efbd6218}
+.btn{border:0;border-radius:9px;padding:12px 16px;font-weight:800;font-size:10px;letter-spacing:.8px;cursor:pointer;display:inline-flex;justify-content:center;align-items:center;gap:8px;transition:.2s;text-transform:uppercase}
+.goldbtn{background:linear-gradient(135deg,var(--gold2),#d99a35);color:#17120a}
+.outlinebtn{background:#131b28;color:#f7f8fb;border:1px solid #435064}
+.btn:hover:not(:disabled){transform:translateY(-1px);filter:brightness(1.07)}
+.btn:disabled{opacity:.55;cursor:not-allowed}
+.presets{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}
+.chip{background:#0b121c;border:1px solid #354459;color:#d6deea;border-radius:8px;padding:7px 11px;font-size:11px;font-weight:700;cursor:pointer;transition:.15s}
+.chip:hover,.chip.active{border-color:var(--gold);background:#2a2215;color:var(--gold2)}
+.infobar{margin-top:10px;padding:10px 12px;border-radius:9px;background:#0a111b;border:1px solid #2b384b;font-size:11px;color:#b8c3d1}
+.infobar b{color:var(--gold2)}
+.previewgrid{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-top:14px}
+.pitem{background:#09101a;border:1px solid #2c394d;border-radius:10px;padding:12px 11px;position:relative}
+.pitem.basepkg{border-color:#efbd6266;background:linear-gradient(145deg,#241e14,#0b111b)}
+.ptag{font-size:8px;font-weight:800;letter-spacing:1px;color:var(--gold);display:block;margin-bottom:4px}
+.pqty{font:800 24px 'Barlow Condensed';color:#fff;line-height:1.05}
+.pprice{font-size:13px;font-weight:800;color:var(--gold2);margin-top:6px}
+.pold{font-size:10px;color:#7f8c9f;text-decoration:line-through;margin-top:2px;min-height:14px}
+.psave{font-size:9px;color:var(--green);font-weight:700;margin-top:2px;min-height:13px}
+.confirmbox{margin-top:16px;padding:14px;border-radius:10px;background:#0a111b;border:1px solid #39485c;display:flex;align-items:flex-start;gap:10px;cursor:pointer}
+.confirmbox input{width:18px;height:18px;margin:2px 0 0;accent-color:#efbd62;cursor:pointer;flex:none}
+.confirmbox span{font-size:11px;color:#d6dfeb;line-height:1.5}
+.publishrow{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;margin-top:14px}
+.statusmsg{font-size:11px;color:#a9b5c5;margin:10px 0 0;min-height:18px}
+.statusmsg.error{color:var(--red)}
+.statusmsg.success{color:var(--green)}
+.hide{display:none}
+.loginwrap{max-width:460px;margin:38px auto}
+@media(max-width:850px){.grid2{grid-template-columns:1fr}.previewgrid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:480px){.card{padding:16px}.hero h1{font-size:31px}.publishrow .btn{width:100%}}
+</style>
+</head>
+<body>
+<header><div class="wrap"><nav><a class="brand" href="/"><span class="mark">P</span><span>PRIME UC<small>ADMIN CONTROL PANEL</small></span></a><div class="navlinks"><span id="stateBadge" class="badge hide">LIVE SYNCED</span><a class="backbtn" href="/">← VIEW STORE</a></div></nav></div></header>
+
+<main class="wrap">
+  <!-- LOGIN CARD -->
+  <section id="login" class="loginwrap">
+    <div class="card">
+      <span class="steppill">SECURE ACCESS</span>
+      <h2>UNLOCK ADMIN PANEL</h2>
+      <p class="desc">Enter your store admin password to manage currency, package prices, and global discounts.</p>
+      <label for="pw">ADMIN PASSWORD</label>
+      <input id="pw" type="password" autocomplete="current-password" placeholder="Enter admin password">
+      <button id="unlock" class="btn goldbtn" style="width:100%;margin-top:14px">UNLOCK DASHBOARD ↗</button>
+      <p id="loginStatus" class="statusmsg"></p>
+    </div>
+  </section>
+
+  <!-- MAIN EDITOR -->
+  <div id="editor" class="hide">
+    <div class="hero">
+      <div>
+        <div class="eyebrow">STORE SETTINGS & PRICING</div>
+        <h1>PRICING <span style="color:var(--gold)">DASHBOARD</span></h1>
+        <p>Adjust any setting below, check the live package preview, and publish when ready.</p>
+      </div>
+    </div>
+
+    <div class="grid2">
+      <!-- 1. ACTIVE STORE CURRENCY -->
+      <section class="card">
+        <div class="cardhead">
+          <div>
+            <span class="steppill">STEP 1 • STOREFRONT DISPLAY</span>
+            <h2>ACTIVE WEBSITE CURRENCY</h2>
+            <p class="desc">Choose which currency all visitors will see on the live website.</p>
+          </div>
+        </div>
+        <label for="region">SELECT REGION</label>
+        <select id="region"></select>
+        <label for="active">ACTIVE CURRENCY SHOWN TO CUSTOMERS</label>
+        <select id="active"></select>
+        <div class="infobar" id="activeInfo">Current 25K UC Base Price: <b>—</b></div>
+      </section>
+
+      <!-- 2. GLOBAL PACKAGE DISCOUNT -->
+      <section class="card">
+        <div class="cardhead">
+          <div>
+            <span class="steppill">STEP 2 • GLOBAL OFFER</span>
+            <h2>GLOBAL PACKAGE DISCOUNT (%)</h2>
+            <p class="desc">Applies to all currencies & packages from <b>50K UC to 1M UC</b>. 25K UC remains the base price.</p>
+          </div>
+        </div>
+        <label for="discountInput">DISCOUNT PERCENTAGE (0% TO 99.99%)</label>
+        <input id="discountInput" type="number" min="0" max="99.99" step="0.01" placeholder="e.g. 5 or 7.5">
+        <div class="presets" id="discountPresets">
+          <button type="button" class="chip" data-disc="0">0% (Normal)</button>
+          <button type="button" class="chip" data-disc="1">1%</button>
+          <button type="button" class="chip" data-disc="2">2%</button>
+          <button type="button" class="chip" data-disc="3">3%</button>
+          <button type="button" class="chip" data-disc="5">5%</button>
+          <button type="button" class="chip" data-disc="7.5">7.5%</button>
+          <button type="button" class="chip" data-disc="10">10%</button>
+        </div>
+        <div class="infobar" id="discountInfo">Active Discount: <b>0%</b> (Original package ratios active)</div>
+      </section>
+    </div>
+
+    <div class="grid2">
+      <!-- 3. REGION BASE PRICE -->
+      <section class="card">
+        <div class="cardhead">
+          <div>
+            <span class="steppill">STEP 3 • BULK REGION UPDATE</span>
+            <h2>REGION 25K UC BASE PRICE</h2>
+            <p class="desc">Update the base currency of a region to scale all currencies in that region proportionally.</p>
+          </div>
+        </div>
+        <label for="priceRegion">SELECT REGION TO EDIT</label>
+        <select id="priceRegion"></select>
+        <label for="base">25K UC PRICE IN REGION BASE CURRENCY</label>
+        <input id="base" type="number" min="0.01" step="0.01" placeholder="Enter 25K UC base price">
+        <div class="infobar" id="members">Currencies: —</div>
+        <button type="button" id="apply" class="btn outlinebtn" style="width:100%;margin-top:12px">APPLY TO ENTIRE REGION</button>
+      </section>
+
+      <!-- 4. SINGLE CURRENCY OVERRIDE -->
+      <section class="card">
+        <div class="cardhead">
+          <div>
+            <span class="steppill">STEP 4 • SINGLE CURRENCY</span>
+            <h2>SINGLE CURRENCY 25K OVERRIDE</h2>
+            <p class="desc">Set an exact 25K UC price for one specific currency without changing other currencies.</p>
+          </div>
+        </div>
+        <label for="currency">SELECT CURRENCY</label>
+        <select id="currency"></select>
+        <label for="single">EXACT 25K UC PRICE</label>
+        <input id="single" type="number" min="0.01" step="0.01" placeholder="Enter exact 25K UC price">
+        <div class="infobar">Overrides only the selected currency's 25K UC base price.</div>
+        <button type="button" id="saveSingle" class="btn outlinebtn" style="width:100%;margin-top:12px">UPDATE THIS CURRENCY PRICE</button>
+      </section>
+    </div>
+
+    <!-- 5. LIVE PRICE PREVIEW -->
+    <section class="card">
+      <div class="cardhead">
+        <div>
+          <span class="steppill">STEP 5 • LIVE PREVIEW</span>
+          <h2>LIVE PACKAGE PRICE PREVIEW</h2>
+          <p class="desc">Instant preview in <b id="previewCurrencyLabel" style="color:var(--gold2)">—</b>. Nothing changes on your live website until you confirm and publish below.</p>
+        </div>
+      </div>
+      <div class="previewgrid" id="previewGrid"></div>
+    </section>
+
+    <!-- 6. CONFIRM & PUBLISH -->
+    <section class="card" style="border-color:#efbd6266">
+      <div class="cardhead">
+        <div>
+          <span class="steppill">STEP 6 • FINAL CONFIRMATION</span>
+          <h2>PUBLISH TO LIVE WEBSITE</h2>
+          <p class="desc">Review the live price preview above. Check the confirmation box to push changes to GitHub & Vercel.</p>
+        </div>
+      </div>
+
+      <label class="confirmbox" for="confirmCheck">
+        <input type="checkbox" id="confirmCheck">
+        <span>I have reviewed the live package prices above and confirm publishing these changes to the live PRIME UC storefront.</span>
+      </label>
+
+      <div class="publishrow">
+        <button type="button" id="resetBtn" class="btn outlinebtn">DISCARD UNSAVED CHANGES</button>
+        <button type="button" id="publish" class="btn goldbtn" disabled>CONFIRM & PUBLISH TO GITHUB ↗</button>
+      </div>
+      <p id="status" class="statusmsg">All changes stay local in preview until published.</p>
+    </section>
+  </div>
+</main>
+
 <script>
-let cfg=null,pw="";const $=id=>document.getElementById(id);
-function options(id,arr,selected){$(id).innerHTML="";arr.forEach(x=>{let o=document.createElement("option");o.value=x.v;o.textContent=x.t;$(id).append(o)});if(selected)$(id).value=selected}
-function regionEdit(){let r=cfg.regions.find(x=>x.id===$("priceRegion").value);if(r){$("base").value=cfg.basePrices[r.base];$("members").textContent="Currencies: "+r.currencies.join(", ")+" • Base: "+r.base}}
-function fillEditor(){let regs=cfg.regions.map(r=>({v:r.id,t:r.name})),cs=cfg.regions.flatMap(r=>r.currencies).map(c=>({v:c,t:c+" — "+(cfg.currencyNames[c]||c)}));options("region",regs, cfg.regions.find(r=>r.currencies.includes(cfg.activeCurrency))?.id);options("priceRegion",regs,regs[0]?.v);options("active",cs,cfg.activeCurrency);options("currency",cs,cs[0]?.v);regionEdit();$("currency").onchange=()=>{$("single").value=cfg.basePrices[$("currency").value]};$("currency").dispatchEvent(new Event("change"))}
-$("unlock").onclick=async()=>{pw=$("pw").value;if(!pw){$("loginStatus").textContent="Enter your admin password.";return} $("unlock").disabled=true;$("loginStatus").textContent="Checking password…";try{let r=await fetch("/api/config",{method:"POST",headers:{"Content-Type":"application/json","x-admin-password":pw},body:JSON.stringify({action:"login"})});let d=await r.json().catch(()=>({}));if(!r.ok)throw Error(d.error||"Unable to unlock");cfg=d.config;fillEditor();$("login").classList.add("hide");$("editor").classList.remove("hide")}catch(e){$("loginStatus").className="muted error";$("loginStatus").textContent=e.message;$("pw").value="";pw=""}finally{$("unlock").disabled=false}};
+const qs=[25000,50000,75000,100000,150000,200000,300000,500000,800000,1000000];
+const tags=["STARTER","POPULAR","VALUE","BOOST","VIP","MEGA","ELITE","PREMIUM","PRO","MAX"];
+const arab=["AED","SAR","QAR","KWD","OMR","BHD","EGP"];
+const tiers=[[25000,55],[50000,100],[75000,140],[100000,175],[150000,240],[200000,300],[300000,430],[500000,680],[800000,1055.36],[1000000,1319.2]];
+
+let cfg=null,originalSnapshot="",pw="";
+const $=id=>document.getElementById(id);
+
+function pkgLabel(q){return q===1000000?"1M UC":(q/1000).toLocaleString("en-US")+"K UC"}
+
+function calcPrice(q,currency,baseVal,discVal){
+ const base=Number(baseVal);
+ if(q<=25000)return Math.round(base*100)/100;
+ const disc=Math.max(0,Math.min(99.99,Number(discVal)||0));
+ const mult=1-(disc/100);
+ if(arab.includes(currency)){
+  let v=tiers[tiers.length-1][1]*q/25000;
+  for(let i=1;i<tiers.length;i++){
+   let [q2,p2]=tiers[i],[q1,p1]=tiers[i-1];
+   if(q<=q2){v=p1+(p2-p1)*(q-q1)/(q2-q1);break}
+  }
+  return Math.round(v*(base/55)*mult*100)/100;
+ }
+ return Math.round(base*(q/25000)*0.97*mult*100)/100;
+}
+
+function money(v,c){
+ const d=["JPY","KRW","IDR"].includes(c)?0:2;
+ return c+" "+Number(v).toLocaleString("en-US",{minimumFractionDigits:d,maximumFractionDigits:d});
+}
+
+function markState(){
+ const dirty=JSON.stringify(cfg)!==originalSnapshot;
+ const badge=$("stateBadge");
+ badge.classList.remove("hide","unsaved","saved");
+ if(dirty){
+  badge.classList.add("unsaved");
+  badge.textContent="UNSAVED PREVIEW";
+ }else{
+  badge.classList.add("saved");
+  badge.textContent="LIVE SYNCED";
+ }
+}
+
+function renderPreview(){
+ if(!cfg)return;
+ const c=cfg.activeCurrency;
+ const cname=cfg.currencyNames[c]||c;
+ const base=Number(cfg.basePrices[c]);
+ const disc=Math.max(0,Math.min(99.99,Number(cfg.discountPercent)||0));
+
+ $("activeInfo").innerHTML=`Current 25K UC Base Price: <b>${money(base,c)}</b>`;
+ $("discountInfo").innerHTML=disc>0
+  ?`Active Discount: <b>${disc}% OFF</b> applied on 50K UC – 1M UC`
+  :`Active Discount: <b>0%</b> (Standard package pricing)`;
+ $("previewCurrencyLabel").textContent=`${cname} (${c})`;
+
+ document.querySelectorAll("#discountPresets .chip").forEach(btn=>{
+  btn.classList.toggle("active",Number(btn.dataset.disc)===disc);
+ });
+
+ const grid=$("previewGrid");
+ grid.innerHTML="";
+ qs.forEach((q,i)=>{
+  const newP=calcPrice(q,c,base,disc);
+  const oldP=calcPrice(q,c,base,0);
+  const isBase=q===25000;
+  const hasSavings=!isBase&&disc>0&&newP<oldP;
+  const item=document.createElement("div");
+  item.className="pitem"+(isBase?" basepkg":"");
+  item.innerHTML=`
+   <span class="ptag">${isBase?"BASE PRICE":tags[i]}</span>
+   <div class="pqty">${pkgLabel(q)}</div>
+   <div class="pprice">${money(newP,c)}</div>
+   <div class="pold">${hasSavings?money(oldP,c):""}</div>
+   <div class="psave">${isBase?"Base rate (No discount)":(hasSavings?`-${disc}% discount`:"Standard tier")}</div>
+  `;
+  grid.append(item);
+ });
+ markState();
+}
+
+function options(id,arr,selected){
+ $(id).innerHTML="";
+ arr.forEach(x=>{
+  let o=document.createElement("option");
+  o.value=x.v;
+  o.textContent=x.t;
+  $(id).append(o);
+ });
+ if(selected)$(id).value=selected;
+}
+
+function regionEdit(){
+ let r=cfg.regions.find(x=>x.id===$("priceRegion").value);
+ if(r){
+  $("base").value=cfg.basePrices[r.base];
+  $("members").innerHTML=`Currencies: <b>${r.currencies.join(", ")}</b> • Region Base: <b>${r.base}</b>`;
+ }
+}
+
+function fillEditor(){
+ cfg.discountPercent=Number.isFinite(Number(cfg.discountPercent))?Number(cfg.discountPercent):0;
+ let regs=cfg.regions.map(r=>({v:r.id,t:r.name}));
+ let cs=cfg.regions.flatMap(r=>r.currencies).map(c=>({v:c,t:c+" — "+(cfg.currencyNames[c]||c)}));
+ options("region",regs,cfg.regions.find(r=>r.currencies.includes(cfg.activeCurrency))?.id);
+ options("priceRegion",regs,regs[0]?.v);
+ options("active",cs,cfg.activeCurrency);
+ options("currency",cs,cs[0]?.v);
+ $("discountInput").value=cfg.discountPercent;
+ $("single").value=cfg.basePrices[$("currency").value];
+ $("confirmCheck").checked=false;
+ $("publish").disabled=true;
+ regionEdit();
+ renderPreview();
+}
+
+$("unlock").onclick=async()=>{
+ pw=$("pw").value;
+ if(!pw){$("loginStatus").className="statusmsg error";$("loginStatus").textContent="Please enter your admin password.";return}
+ $("unlock").disabled=true;
+ $("loginStatus").className="statusmsg";
+ $("loginStatus").textContent="Verifying password…";
+ try{
+  let r=await fetch("/api/config",{method:"POST",headers:{"Content-Type":"application/json","x-admin-password":pw},body:JSON.stringify({action:"login"})});
+  let d=await r.json().catch(()=>({}));
+  if(!r.ok)throw Error(d.error||"Unable to unlock");
+  cfg=d.config;
+  if(!Number.isFinite(Number(cfg.discountPercent)))cfg.discountPercent=0;
+  originalSnapshot=JSON.stringify(cfg);
+  fillEditor();
+  $("login").classList.add("hide");
+  $("editor").classList.remove("hide");
+ }catch(e){
+  $("loginStatus").className="statusmsg error";
+  $("loginStatus").textContent=e.message;
+  $("pw").value="";
+  pw="";
+ }finally{$("unlock").disabled=false}
+};
+
+$("pw").addEventListener("keydown",e=>{if(e.key==="Enter")$("unlock").click()});
+
+$("region").onchange=()=>{
+ let r=cfg.regions.find(x=>x.id===$("region").value);
+ if(r&&!r.currencies.includes($("active").value)){
+  $("active").value=r.currencies[0];
+ }
+ cfg.activeCurrency=$("active").value;
+ renderPreview();
+};
+
+$("active").onchange=()=>{
+ cfg.activeCurrency=$("active").value;
+ let r=cfg.regions.find(x=>x.currencies.includes(cfg.activeCurrency));
+ if(r)$("region").value=r.id;
+ renderPreview();
+};
+
+$("discountInput").oninput=()=>{
+ let raw=$("discountInput").value.trim();
+ if(raw===""){cfg.discountPercent=0;renderPreview();return}
+ let v=Number(raw);
+ if(!Number.isFinite(v)||v<0)v=0;
+ if(v>99.99)v=99.99;
+ cfg.discountPercent=Math.round(v*100)/100;
+ renderPreview();
+};
+
+document.querySelectorAll("#discountPresets .chip").forEach(btn=>{
+ btn.onclick=()=>{
+  let v=Number(btn.dataset.disc)||0;
+  cfg.discountPercent=v;
+  $("discountInput").value=v;
+  renderPreview();
+ };
+});
+
 $("priceRegion").onchange=regionEdit;
-$("region").onchange=()=>{let r=cfg.regions.find(x=>x.id===$("region").value);if(r&&!r.currencies.includes($("active").value))$("active").value=r.currencies[0]};
-$("apply").onclick=()=>{let r=cfg.regions.find(x=>x.id===$("priceRegion").value),v=Number($("base").value),old=Number(cfg.basePrices[r.base]);if(!Number.isFinite(v)||v<=0)return alert("Enter a valid price");let ratio=v/old;r.currencies.forEach(c=>cfg.basePrices[c]=Math.round(cfg.basePrices[c]*ratio*100)/100);cfg.basePrices[r.base]=v;alert("Regional prices adjusted. Publish to save them.")};
-$("saveSingle").onclick=()=>{let c=$("currency").value,v=Number($("single").value);if(!Number.isFinite(v)||v<=0)return alert("Enter a valid price");cfg.basePrices[c]=v;alert("Currency price updated. Publish to save it.")};
-$("publish").onclick=async()=>{cfg.activeCurrency=$("active").value;$("publish").disabled=true;$("status").textContent="Publishing…";try{let r=await fetch("/api/config",{method:"POST",headers:{"Content-Type":"application/json","x-admin-password":pw},body:JSON.stringify({action:"publish",config:cfg})});let d=await r.json().catch(()=>({}));if(!r.ok)throw Error(d.error||"Publish failed");$("status").className="muted success";$("status").textContent="Published successfully. Updated: "+d.updatedAt+" — wait a minute, then refresh the storefront."}catch(e){$("status").className="muted error";$("status").textContent="Publish error: "+e.message}finally{$("publish").disabled=false}};
-</script></body></html>
+
+$("apply").onclick=()=>{
+ let r=cfg.regions.find(x=>x.id===$("priceRegion").value);
+ let v=Number($("base").value);
+ let old=Number(cfg.basePrices[r.base]);
+ if(!Number.isFinite(v)||v<=0){
+  $("status").className="statusmsg error";
+  $("status").textContent="Enter a valid positive 25K UC base price for the region.";
+  return;
+ }
+ let ratio=v/old;
+ r.currencies.forEach(c=>cfg.basePrices[c]=Math.round(cfg.basePrices[c]*ratio*100)/100);
+ cfg.basePrices[r.base]=Math.round(v*100)/100;
+ $("single").value=cfg.basePrices[$("currency").value];
+ $("status").className="statusmsg success";
+ $("status").textContent=`Updated ${r.name} currencies in preview. Confirm and publish to make live.`;
+ renderPreview();
+};
+
+$("currency").onchange=()=>{
+ $("single").value=cfg.basePrices[$("currency").value];
+};
+
+$("saveSingle").onclick=()=>{
+ let c=$("currency").value;
+ let v=Number($("single").value);
+ if(!Number.isFinite(v)||v<=0){
+  $("status").className="statusmsg error";
+  $("status").textContent="Enter a valid positive 25K UC price.";
+  return;
+ }
+ cfg.basePrices[c]=Math.round(v*100)/100;
+ regionEdit();
+ $("status").className="statusmsg success";
+ $("status").textContent=`Updated ${c} 25K UC price to ${money(cfg.basePrices[c],c)} in preview. Confirm and publish to make live.`;
+ renderPreview();
+};
+
+$("confirmCheck").onchange=()=>{
+ $("publish").disabled=!$("confirmCheck").checked;
+};
+
+$("resetBtn").onclick=()=>{
+ cfg=JSON.parse(originalSnapshot);
+ fillEditor();
+ $("status").className="statusmsg";
+ $("status").textContent="Unsaved changes discarded. Preview reverted to live settings.";
+};
+
+$("publish").onclick=async()=>{
+ if(!$("confirmCheck").checked)return;
+ let disc=Number(cfg.discountPercent);
+ if(!Number.isFinite(disc)||disc<0||disc>99.99){
+  $("status").className="statusmsg error";
+  $("status").textContent="Discount percentage must be between 0 and 99.99.";
+  return;
+ }
+ cfg.discountPercent=Math.round(disc*100)/100;
+ cfg.activeCurrency=$("active").value;
+ $("publish").disabled=true;
+ $("status").className="statusmsg";
+ $("status").textContent="Publishing changes to GitHub…";
+ try{
+  let r=await fetch("/api/config",{method:"POST",headers:{"Content-Type":"application/json","x-admin-password":pw},body:JSON.stringify({action:"publish",config:cfg})});
+  let d=await r.json().catch(()=>({}));
+  if(!r.ok)throw Error(d.error||"Publish failed");
+  originalSnapshot=JSON.stringify(cfg);
+  $("confirmCheck").checked=false;
+  markState();
+  $("status").className="statusmsg success";
+  $("status").textContent="Published live! Updated at "+d.updatedAt+" — refresh your store page in ~30–60 seconds.";
+ }catch(e){
+  $("status").className="statusmsg error";
+  $("status").textContent="Publish error: "+e.message;
+  $("publish").disabled=!$("confirmCheck").checked;
+ }
+};
+</script>
+</body>
+</html>
